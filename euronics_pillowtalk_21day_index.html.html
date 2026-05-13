@@ -1,0 +1,628 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --teal:#1A6372;--teal-light:#2A8A9A;--teal-pale:#EAFFFE;--teal-mid:#D0EAED;
+    --gold:#C9941A;--gold-light:#FFF3CD;
+    --p1:#0F5E6B;--p1-bg:#E3F4F6;
+    --p2:#7A5C00;--p2-bg:#FEF6E4;
+    --p3:#2D6A2D;--p3-bg:#EDF7ED;
+    --dark:#111212;--mid:#445;--light:#f8fafa;
+    --white:#fff;
+    --radius:16px;
+  }
+
+  body{font-family:'DM Sans',sans-serif;background:var(--light);color:var(--dark);min-height:100vh;padding:0}
+
+  .app{max-width:680px;margin:0 auto}
+
+  /* TOP NAV */
+  .topbar{
+    background:var(--teal);padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-radius:var(--radius) var(--radius) 0 0;
+  }
+  .topbar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;color:#fff;letter-spacing:1px}
+  .topbar-sub{font-size:12px;color:rgba(255,255,255,0.65);font-weight:300;letter-spacing:0.5px}
+  .topbar-badge{background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px;font-size:12px;color:rgba(255,255,255,0.9);border:1px solid rgba(255,255,255,0.2)}
+
+  /* PHASE TABS */
+  .phase-tabs{display:flex;background:#fff;border-bottom:1px solid #e0ecee;overflow:hidden}
+  .ptab{flex:1;padding:11px 6px;font-size:12px;font-weight:500;text-align:center;cursor:pointer;border:none;background:transparent;transition:all .2s;color:var(--mid);border-bottom:3px solid transparent;letter-spacing:0.3px}
+  .ptab.p1.active{color:var(--p1);border-color:var(--p1);background:var(--p1-bg)}
+  .ptab.p2.active{color:var(--p2);border-color:var(--p2);background:var(--p2-bg)}
+  .ptab.p3.active{color:var(--p3);border-color:var(--p3);background:var(--p3-bg)}
+
+  /* PHASE HEADER */
+  .phase-hero{padding:16px 20px 12px;display:flex;align-items:center;gap:14px}
+  .phase-icon-wrap{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:22px}
+  .phase-hero-text h2{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+  .phase-hero-text p{font-size:12px;margin-top:2px;opacity:.75}
+
+  /* DAYS ROW */
+  .days-row{display:flex;gap:6px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
+  .days-row::-webkit-scrollbar{display:none}
+  .day-pill{
+    flex-shrink:0;width:38px;height:38px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;cursor:pointer;
+    border:2px solid transparent;transition:all .2s;
+    background:#eee;color:var(--mid);
+  }
+  .day-pill.p1-pill{background:var(--p1-bg);color:var(--p1)}
+  .day-pill.p2-pill{background:var(--p2-bg);color:var(--p2)}
+  .day-pill.p3-pill{background:var(--p3-bg);color:var(--p3)}
+  .day-pill.active.p1-pill{background:var(--p1);color:#fff;transform:scale(1.1)}
+  .day-pill.active.p2-pill{background:var(--p2);color:#fff;transform:scale(1.1)}
+  .day-pill.active.p3-pill{background:var(--p3);color:#fff;transform:scale(1.1)}
+
+  /* CARD SECTION */
+  .card-area{padding:4px 16px 16px}
+
+  /* FLASHCARD */
+  .flashcard{
+    perspective:1200px;height:340px;cursor:pointer;margin-bottom:10px;
+    position:relative;
+  }
+  .flashcard-inner{
+    position:relative;width:100%;height:100%;
+    transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+  .card-front,.card-back{
+    position:absolute;width:100%;height:100%;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:var(--radius);overflow:hidden;
+  }
+  .card-back{transform:rotateY(180deg)}
+
+  /* FRONT DESIGN */
+  .front-inner{
+    height:100%;display:flex;flex-direction:column;
+    background:var(--white);border:1.5px solid var(--teal-mid);
+  }
+  .front-top{
+    padding:18px 20px 14px;flex:1;
+    display:flex;flex-direction:column;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .front-top::before{
+    content:'';position:absolute;top:-30px;right:-30px;
+    width:120px;height:120px;border-radius:50%;
+    background:var(--teal-pale);opacity:.6;
+  }
+  .day-label{font-size:11px;font-weight:600;letter-spacing:1.2px;color:var(--teal-light);text-transform:uppercase;margin-bottom:6px}
+  .card-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--dark);line-height:1.25;position:relative;z-index:1}
+  .card-format{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;border:1px solid;position:relative;z-index:1}
+  .big-emoji{position:absolute;bottom:16px;right:20px;font-size:52px;opacity:.12;line-height:1}
+  .front-bottom{
+    background:var(--teal);padding:12px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .flip-hint{color:rgba(255,255,255,0.8);font-size:12px;display:flex;align-items:center;gap:6px}
+  .flip-arrow{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+
+  /* BACK DESIGN */
+  .back-inner{
+    height:100%;display:flex;flex-direction:column;
+    background:var(--teal);
+  }
+  .back-top{padding:14px 18px 8px;display:flex;align-items:center;justify-content:space-between}
+  .back-day{font-size:11px;color:rgba(255,255,255,0.6);font-weight:500;letter-spacing:.8px;text-transform:uppercase}
+  .back-flip-btn{background:rgba(255,255,255,0.15);border:none;border-radius:20px;padding:4px 10px;color:rgba(255,255,255,0.8);font-size:11px;cursor:pointer}
+  .back-content{flex:1;overflow-y:auto;padding:2px 18px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.2) transparent}
+  .key-word{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-top:10px;margin-bottom:4px;letter-spacing:.5px}
+  .key-body{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.55;padding-left:10px;border-left:2px solid rgba(255,255,255,0.25)}
+  .lace-row{display:grid;grid-template-columns:28px 1fr;gap:4px 10px;margin-top:6px}
+  .lace-letter{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#fff;font-size:14px;flex-shrink:0}
+  .lace-text{font-size:13px;color:rgba(255,255,255,0.9);line-height:1.45;padding-top:4px}
+  .stat-bar{background:rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;margin-top:8px;display:flex;align-items:center;gap:12px}
+  .stat-num{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff}
+  .stat-desc{font-size:12px;color:rgba(255,255,255,0.75);line-height:1.4}
+
+  /* BELOW CARD PANELS */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .panel{border-radius:12px;padding:12px 14px;border:1px solid transparent}
+  .panel-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+  .panel-body{font-size:13px;line-height:1.5;color:var(--dark)}
+  .p-reflect{background:#fff;border-color:var(--teal-mid)}
+  .p-reflect .panel-label{color:var(--teal)}
+  .p-hook{background:var(--gold-light);border-color:#f0d880}
+  .p-hook .panel-label{color:var(--gold)}
+
+  /* WHATSAPP PANEL */
+  .wa-panel{background:#e8fce8;border:1px solid #b2e3b2;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .wa-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .wa-icon{width:28px;height:28px;background:#25d366;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0}
+  .wa-title{font-size:11px;font-weight:600;color:#1a7a3a;letter-spacing:.5px;text-transform:uppercase}
+  .wa-bubble{background:#fff;border-radius:0 10px 10px 10px;padding:10px 12px;font-size:12.5px;line-height:1.55;color:#222;border:1px solid #d4f0d4;white-space:pre-line;max-height:130px;overflow-y:auto;scrollbar-width:thin}
+  .wa-copy{display:flex;justify-content:flex-end;margin-top:6px}
+  .copy-btn{background:transparent;border:1px solid #b2e3b2;border-radius:20px;padding:4px 12px;font-size:11px;color:#1a7a3a;cursor:pointer;transition:.2s}
+  .copy-btn:hover{background:#d4f0d4}
+
+  /* NAV BUTTONS */
+  .nav-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0 4px}
+  .nav-btn{
+    background:var(--teal);color:#fff;border:none;
+    border-radius:10px;padding:10px 20px;font-size:13px;font-weight:500;
+    cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;
+  }
+  .nav-btn:hover{background:var(--teal-light)}
+  .nav-btn:disabled{background:#ccc;cursor:default}
+  .nav-center{font-size:12px;color:var(--mid);font-weight:500}
+
+  /* PROGRESS */
+  .prog-wrap{background:#e0ecee;height:4px;border-radius:2px;margin:0 20px 0}
+  .prog-bar{height:4px;border-radius:2px;background:var(--teal);transition:width .3s}
+
+  /* COMPLETION */
+  .completion{text-align:center;padding:32px 20px;background:#fff;border-radius:var(--radius);border:1.5px solid var(--teal-mid);margin:8px 0}
+  .completion h2{font-family:'Syne',sans-serif;font-size:22px;color:var(--teal);margin:12px 0 6px}
+  .completion p{font-size:14px;color:var(--mid);line-height:1.5}
+  .pledge-box{background:var(--teal);color:#fff;border-radius:12px;padding:14px 18px;margin:16px 0;text-align:left;font-size:13px;line-height:1.6;font-style:italic}
+</style>
+
+<div class="app">
+<h2 class="sr-only">Euronics Pillow Talk — 21-day interactive flashcard learning program for the Specifier and Projects training</h2>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">EURONICS <span style="font-weight:300;opacity:.6">L&D</span></div>
+    <div class="topbar-sub">Pillow Talk · Post-Training Retention</div>
+  </div>
+  <div class="topbar-badge">21 Days</div>
+</div>
+
+<div style="background:#fff">
+  <div class="phase-tabs" id="phaseTabs">
+    <button class="ptab p1 active" onclick="switchPhase(0)">🔁 Reinforcement<br><span style="font-size:10px;opacity:.7">Days 1–7</span></button>
+    <button class="ptab p2" onclick="switchPhase(1)">⚡ Application<br><span style="font-size:10px;opacity:.7">Days 8–14</span></button>
+    <button class="ptab p3" onclick="switchPhase(2)">🏆 Consolidation<br><span style="font-size:10px;opacity:.7">Days 15–21</span></button>
+  </div>
+</div>
+
+<div id="phaseHero" class="phase-hero"></div>
+<div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+<div class="days-row" id="daysRow"></div>
+
+<div class="card-area" id="cardArea"></div>
+</div>
+
+<script>
+const phases=[
+  {label:"Reinforcement",desc:"Key concepts, flashcard facts & foundational knowledge",icon:"🔁",color:"p1",accent:"var(--p1)",bg:"var(--p1-bg)",pillClass:"p1-pill"},
+  {label:"Application",desc:"Real-world scenarios, challenges & behaviour practice",icon:"⚡",color:"p2",accent:"var(--p2)",bg:"var(--p2-bg)",pillClass:"p2-pill"},
+  {label:"Consolidation",desc:"Reflection, peer learning, revision & final commitment",icon:"🏆",color:"p3",accent:"var(--p3)",bg:"var(--p3-bg)",pillClass:"p3-pill"}
+];
+
+const days=[
+  // PHASE 1
+  {day:1,phase:0,topic:"Why BOQ Placement Wins Projects",format:"Key Stat Card",emoji:"📋",
+   front:{stat:"75%",statDesc:"Higher chance of purchase when specified early in the BOQ"},
+   keys:[
+     {k:"The BOQ is the battlefield",v:"The Bill of Quantities decides what gets bought before a single tender is floated. Get Euronics on that list = winning before the pitch begins."},
+     {k:"The window closes fast",v:"Once the BOQ is finalised, getting specified costs 5× the effort. Your job is to get in at the Design stage — not after."},
+     {k:"Specifier ≠ buyer",v:"The person who writes the BOQ and the person who signs the PO are often different people. Know both."}
+   ],
+   reflect:"Think of one project where you weren't specified. At which stage did you miss the window — and what would you do differently today?",
+   hook:"📊 Poll: When do you typically engage specifiers on a new project? A) Before design freezes B) During BOQ drafting C) After BOQ is final D) After tendering",
+   wa:`Good morning, Champ! 🌟\n\nDay 1 — Pillow Talk Begins!\n\nDid you know? Products specified early in a project have a 75% higher chance of being purchased.\n\nYour job isn't just to sell — it's to GET SPECIFIED before the design stage freezes.\n\nThe BOQ is your battlefield. Win it early. Win it always. 💪\n\n#EuronicsPillowTalk #Day1`},
+
+  {day:2,phase:0,topic:"The Euronics Brag Sheet",format:"Flashcard Drill",emoji:"🛡️",
+   front:{stat:"60%",statDesc:"Market share — India's #1 washroom automation brand"},
+   keys:[
+     {k:"The numbers",v:"Founded 2002 · 60% market share · 2.5L sq ft Gurgaon factory · 100+ service engineers pan-India · 750+ SKUs"},
+     {k:"The credentials",v:"Only Indian company BIS certified for Hand Dryers, Urinal Sensors, Auto Taps & Soap Dispensers. Also: ISI / GreenPro / IGBC / TÜV SÜD"},
+     {k:"The landmark list",v:"New Parliament Building · Ram Mandir · G20 Yashobhoomi · Supreme Court · 18+ Airports · Central Vista · Google, Amazon, TCS, Wipro"}
+   ],
+   reflect:"Which credential or landmark client have you NEVER mentioned in a client meeting? How would you weave it naturally into your next pitch?",
+   hook:"⚡ Quick test — answer these in 10 seconds: Euronics market share? No. of service engineers? 3 landmark clients? Certifications? Type your answers!",
+   wa:`Good morning! ☀️\n\nDay 2 — Your Armour Briefing 🛡️\n\nQuick test — can you answer these in 10 seconds?\n\n✅ Euronics market share?\n✅ Service engineers pan-India?\n✅ Name 3 landmark clients\n✅ Our certifications?\n\nKnow these cold. Your credibility in a meeting depends on it.\n\n#KnowYourBrag #EuronicsPillowTalk`},
+
+  {day:3,phase:0,topic:"Pre-Call Research Framework",format:"Checklist Recap",emoji:"🔎",
+   front:{stat:"3",statDesc:"Research sections to complete before EVERY client visit"},
+   keys:[
+     {k:"The Account",v:"Company size, key decision-makers, CRM history, relationship map — who is the specifier vs who is the buyer?"},
+     {k:"The Opportunity",v:"Upcoming projects, budget timelines, BOQ stage awareness. Use AI: 'What new projects is [Client] undertaking in 9 months?'"},
+     {k:"The Landscape + Pro Tip",v:"Current vendors, competitor products on-site, market positioning. Visit their washroom before the meeting — that's real-time competitor intel."}
+   ],
+   reflect:"Rate your last client visit honestly 1–5 for preparation. What was the one thing you wished you had researched before walking in?",
+   hook:"🎯 Challenge: Before your next meeting, use the AI prompt — 'What new construction projects is [Client Name] undertaking in 9 months?' Share your result!",
+   wa:`Morning, Superstar! 🌟\n\nDay 3 — Know Before You Go 🔎\n\nBefore your next visit, run this checklist:\n\n☑ Account profile researched?\n☑ Active projects confirmed?\n☑ BOQ stage known?\n☑ Current vendor identified?\n☑ Did you visit their washroom?\n\nPreparation = Confidence = Specification. 🎯\n\n#PreCallPrep #EuronicsPillowTalk`},
+
+  {day:4,phase:0,topic:"The LACE Method",format:"Framework Flashcard",emoji:"💬",
+   front:{stat:"90%",statDesc:"Of objections dissolve when you truly listen before responding"},
+   lace:[
+     {l:"L",label:"Listen",text:"Don't interrupt. Let them finish fully. Pause 2 seconds before responding."},
+     {l:"A",label:"Acknowledge",text:"Validate their concern. Show empathy. 'I understand why that's a concern...'"},
+     {l:"C",label:"Clarify / Educate",text:"Probe to find root cause. 'Is it the upfront price or the budget cycle?'"},
+     {l:"E",label:"Execute",text:"Offer a solution, reframe the value, agree on next step. 'Let me show you our 5-year TCO.'"}
+   ],
+   reflect:"Recall your last specifier objection. Walk it through LACE. At which step did you break the method — and what would a correct 'E' have looked like?",
+   hook:"🎭 Role-play: 'Client says your product is 20% pricier than Brand X.' Share your L and A steps in the group!",
+   wa:`Good morning! 🌅\n\nDay 4 — The LACE Method 🎯\n\n90% of objections dissolve when you LISTEN first.\n\nL - Listen (don't interrupt)\nA - Acknowledge (validate them)\nC - Clarify / Educate (find the root)\nE - Execute (solve + next step)\n\nNext pushback — run LACE first. 💬\n\n#LACEMethod #EuronicsPillowTalk`},
+
+  {day:5,phase:0,topic:"Price Objection Mastery",format:"Reframe Scenario",emoji:"💰",
+   front:{stat:"5 yrs",statDesc:"Total Cost of Ownership is your most powerful price reframe"},
+   keys:[
+     {k:"Never defend price",v:"When a client says 'too expensive' — they're asking 'Is this worth it?' Answer that question, not the price."},
+     {k:"Reframe 1: 5-Year TCO",v:"Euronics reliability over 5 years vs cheaper units that need repairs, spare parts and downtime. Show the real numbers."},
+     {k:"Reframe 2: Certifications + SLA",v:"'Our BIS/ISI-certified models come with 2-year warranty + pan-India service. What's their SLA?' — Let them compare apples to apples."},
+     {k:"Reframe 3: Risk-free pilot",v:"'I can offer a pilot in your busiest zone — see the difference in 30 days.' Remove their risk. Earn their trust first."}
+   ],
+   reflect:"What is your current go-to response to a price objection? Is it closer to the RIGHT or WRONG column from training? What one line will you add?",
+   hook:"💡 Share your best real-life reframe to a price objection that worked. One sentence. Go! 🔥",
+   wa:`Morning! ☀️\n\nDay 5 — Price Is Never About Price 💰\n\nWhen they say 'too expensive' — they're asking: 'Is this worth it?'\n\nAnswer THAT — not the number.\n\n✅ Show 5-Year TCO\n✅ Certifications + SLA\n✅ Offer a pilot, not a discount\n\n'Buying cheaper today = paying more later.' Own this line. 💡\n\n#ObjectionHandling #EuronicsPillowTalk`},
+
+  {day:6,phase:0,topic:"Competitor Loyalty Objection",format:"Side-by-Side Contrast",emoji:"🤝",
+   front:{stat:"1 zone",statDesc:"All you need to ask for — one washroom, one proof point, one empire"},
+   keys:[
+     {k:"Never attack. Open their eyes.",v:"'In similar projects, we've seen gaps around hygiene, durability and maintenance cost — especially in high-usage washrooms.'"},
+     {k:"Specific value, no comparison",v:"'Where Euronics adds value is reducing maintenance calls and improving long-term hygiene — without increasing project complexity.'"},
+     {k:"The structured ask",v:"'Give me one washroom or one zone. Evaluate before scaling.' — Low risk. Clear plan. High proof."}
+   ],
+   reflect:"Name one client using a competitor. Which of the 3 steps have you tried? Which one haven't — and why?",
+   hook:"📖 Case study: Share a time you converted a competitor-loyal client. What was your breakthrough moment? (1–2 lines)",
+   wa:`Good morning, Team! 🌟\n\nDay 6 — Win Trust First 🤝\n\nWhen they say 'We love Brand X' — don't attack.\n\n1️⃣ Show the GAP they haven't seen\n2️⃣ Highlight what Euronics uniquely delivers\n3️⃣ Ask for ONE washroom to prove it\n\nOne zone → one proof point → one empire. 🏆\n\n#TrustBuilding #EuronicsPillowTalk`},
+
+  {day:7,phase:0,topic:"Why Euronics Wins",format:"Competitive Grid",emoji:"🏆",
+   front:{stat:"D2C",statDesc:"Direct-to-customer — the model that beats every channel competitor"},
+   keys:[
+     {k:"Vs International Brands",v:"They use slow channel distribution (weeks/months), limited India support, import-dependent spares. Euronics = D2C speed, 100+ engineers, always in-stock."},
+     {k:"Vs Local/Chinese brands",v:"No service network, zero certifications, unpredictable quality. Euronics = BIS/ISI/GreenPro/IGBC, proven durability, pan-India accountability."},
+     {k:"The positioning line",v:"'We are not a vendor. We are the Solution Providers.' — Say it. Own it. Deliver it."}
+   ],
+   reflect:"Which competitor do you face most in your territory? What is YOUR strongest Euronics counter-point for that specific competitor?",
+   hook:"🗳️ Quick poll: Euronics' biggest advantage over international brands? A) Price B) Speed of delivery & service C) Brand recognition D) Number of SKUs",
+   wa:`Morning! 🌅\n\nDay 7 — Week 1 Wrap: Why Euronics Wins 🏆\n\nVs International = Speed, service & India-readiness\nVs Local/Chinese = Quality, certification & reliability\n\nSay it out loud:\n\n'We are not a vendor. We are the Solution Providers.'\n\nWeek 2 — ACTION mode begins! 🎯\n\n#WhyEuronicsWins #EuronicsPillowTalk`},
+
+  // PHASE 2
+  {day:8,phase:1,topic:"Mapping the Right Person",format:"Scenario Challenge",emoji:"🎯",
+   front:{stat:"#1",statDesc:"Reason we don't get specified — not meeting the right person at the right time"},
+   keys:[
+     {k:"Design firms",v:"Target: Senior Architect / Project Architect. The person who chats with you and the person who writes the BOQ are NOT the same person."},
+     {k:"Plumbing consultant firms",v:"Target: Lead Plumbing Consultant. Get to them before designs and drawings are frozen — that's the golden window."},
+     {k:"The closing window",v:"Once the BOQ is finalised, getting specified costs 5× the effort. Engage at Design stage, not Bidding stage."}
+   ],
+   reflect:"List 3 active accounts. For each — who is the actual BOQ decision-maker? Have you met them face-to-face? If not, what's your plan?",
+   hook:"🎯 Challenge: Identify one account where you've never met the actual specifier. Book that meeting this week. Report back on Day 14!",
+   wa:`Good morning! ☀️\n\nDay 8 — Are You Talking to the Right Person? 🎯\n\nFor every active account, answer:\n👉 Who writes the BOQ here?\n👉 Have I met them face-to-face?\n👉 When does their next BOQ freeze?\n\nFix your target list. Fix your specification rate. 💡\n\n#RightPerson #EuronicsPillowTalk`},
+
+  {day:9,phase:1,topic:"5 Smart Architect Questions",format:"Consultative Selling",emoji:"❓",
+   front:{stat:"70/30",statDesc:"70% them talking, 30% you — the ratio that wins specifications"},
+   keys:[
+     {k:"Q1: Paper towel cost",v:"'What is your current arrangement for paper towels — and what's the monthly spend?' → Triggers ROI conversation."},
+     {k:"Q2: Hand dryer ROI",v:"'Have you calculated the payback period on switching from paper towels to jet dryers?' → Opens up product pitch naturally."},
+     {k:"Q3–5: Green + Design",v:"'What hygiene standards is this project targeting — LEED/GRIHA?' · 'Any PVD finish preference?' · 'When does the washroom BOQ freeze?'"}
+   ],
+   reflect:"Which of these 5 questions have you NEVER asked? What has been your typical opening question — and how would switching change the dynamic?",
+   hook:"🎭 Simulation: 2 minutes with a new architect. Which ONE question do you open with — and why? Share your answer!",
+   wa:`Morning, Sales Champion! 🌟\n\nDay 9 — Questions That Win Specs ❓\n\nA great meeting isn't a pitch — it's a diagnosis.\n\nPractice these before your next architect meeting:\n1. Monthly paper towel spend?\n2. Calculated jet dryer ROI?\n3. LEED/GRIHA needed?\n4. PVD finish preference?\n5. When does BOQ freeze?\n\nOne good question > 10 minutes of pitching. 🎯\n\n#SmartQuestions #EuronicsPillowTalk`},
+
+  {day:10,phase:1,topic:"6 Active Listening Techniques",format:"Behaviour Practice",emoji:"👂",
+   front:{stat:"6",statDesc:"Active listening techniques that transform hostile specifiers into partners"},
+   keys:[
+     {k:"Mirror + Label",v:"Mirror: Repeat last 3 words — prompts elaboration. Label: 'It sounds like you're frustrated with response times.' — builds instant empathy."},
+     {k:"Summarise + Clarify",v:"'So the priority is hygiene first, then energy cost — is that right?' earns 'Yes, exactly.' Then clarify: 'When you say high traffic, how many users per hour?'"},
+     {k:"Write MOM live + Confirm",v:"Take visible notes — signals professionalism. Always confirm next step: 'I'll send the proposal Tuesday — can we review Thursday at 10 AM?'"}
+   ],
+   reflect:"After your next client meeting, self-audit: Did you use more than 2 of these 6 techniques? Which felt most natural — and which needs conscious practice?",
+   hook:"📝 This week: Write one example of how you used Mirror or Label in a real conversation. Share it in the group!",
+   wa:`Good morning! ☀️\n\nDay 10 — Listen Like a Pro 👂\n\nIn your NEXT conversation, try:\n\n✅ MIRROR once (repeat their last 3 words)\n✅ LABEL an emotion ('It sounds like...')\n✅ End with a CONFIRMED next step\n\nTrust is built in the silences — not the sentences.\n\n#ActiveListening #EuronicsPillowTalk`},
+
+  {day:11,phase:1,topic:"New vs Existing Client Strategy",format:"Decision Matrix",emoji:"🎭",
+   front:{stat:"4",statDesc:"Client types — each needs a completely different pitch strategy"},
+   keys:[
+     {k:"New client (Trust = Low)",v:"Prove value fast. Reduce risk. Pilot first. Opening line: 'Let's start with a pilot.' Mistake: overselling too early."},
+     {k:"Existing satisfied (Trust = High)",v:"Expand and standardise. Cross-sell. Opening line: 'Let's scale what's working.' Mistake: staying in comfort zone."},
+     {k:"Unsatisfied / Inactive",v:"Unsatisfied: 'Let's fix what's not working.' Inactive (1yr+): 'Let me show you what's changed.' — disrupt and reposition."}
+   ],
+   reflect:"Categorise your top 5 accounts: New / Satisfied / Unsatisfied / Inactive. Are you using the right strategy for each — or the same approach for all?",
+   hook:"✍️ Everyone picks ONE inactive account and crafts their re-entry line using 'Let me show you what's changed.' Share your best version!",
+   wa:`Morning! 🌅\n\nDay 11 — Same Client? Different Game. 🎭\n\n4 meetings today:\n- New architect firm\n- Your best existing client\n- Client who had a service issue\n- Client you haven't spoken to in 14 months\n\nSame product. Same you. DIFFERENT strategy.\n\nWhich winning line do you use for each? \n\n#ClientStrategy #EuronicsPillowTalk`},
+
+  {day:12,phase:1,topic:"Right Product for Every Project",format:"Application Scenario",emoji:"🛠️",
+   front:{stat:"Ask",statDesc:"Always diagnose before prescribing — product knowledge is consultation currency"},
+   keys:[
+     {k:"Hand Dryers",v:"Location first (HEPA for hospitals), dry time target 10–15 sec, vandalism risk, power supply — dedicated circuit for 1500W+."},
+     {k:"Soap Dispensers + Paper Towel",v:"Soap: foam uses 30% less consumable. Paper towel: HRT saves 30% paper, behind-mirror most aesthetic, auto saves 30–50% recurring cost."},
+     {k:"Urinal + WC Sensors",v:"Hardwired for new builds, battery for retrofit. Flush volume for LEED/GRIHA compliance. Sensor range to prevent false triggers in compact cubicles."}
+   ],
+   reflect:"Think of your last BOQ recommendation. Did you ask about LEED compliance? Power supply? Paper type? Which parameters do you need to study more this week?",
+   hook:"🧠 Product quiz: 'For a school washroom with high vandalism risk — which paper towel body material do you recommend and why?' First 3 correct answers win a shoutout!",
+   wa:`Good morning! ☀️\n\nDay 12 — Right Product = Right Outcome 🛠️\n\nScenario: 500-seat airport terminal. High traffic. LEED project. Premium PVD finish.\n\nBefore recommending anything — what are your first 3 questions?\n\n1. Power supply for hardwired sensors?\n2. Flush volume target for LEED?\n3. PVD colour family?\n\nProduct knowledge = consultation currency. 💡\n\n#RightProduct #EuronicsPillowTalk`},
+
+  {day:13,phase:1,topic:"Confidence Over Desperation",format:"Behaviour Audit",emoji:"💎",
+   front:{stat:"7 sec",statDesc:"Seconds to form a first impression — your confidence speaks before you do"},
+   keys:[
+     {k:"Desperation signals to kill",v:"Offering discounts before asked. Calling 3× in one day. Apologising for your product. Conceding before negotiation begins."},
+     {k:"Confidence behaviours to build",v:"Anchor on value and ROI, not price. Follow up with fresh insight each time. Hold your price — know your walk-away number."},
+     {k:"The truth about confidence",v:"Confidence is preparation made visible. Clients buy from people they trust. Trust comes from confidence. Confidence comes from preparation."}
+   ],
+   reflect:"Identify one desperation behaviour you've exhibited in the last 30 days. What specific preparation step would eliminate it permanently?",
+   hook:"🗳️ Anonymous poll: Which desperation signal do you catch most often? A) Over-discounting B) Excessive follow-ups C) Apologising for product D) Conceding too early",
+   wa:`Morning, Champion! 🌟\n\nDay 13 — Confidence Is Your Most Valuable Asset 💎\n\nHonest audit — this week, did you...\n❌ Drop price before being asked?\n❌ Follow up 3 times in one day?\n❌ Say 'sorry for bothering you'?\n\nConfidence = being so prepared you don't need to beg.\n\nPrepare more. Apologise less. Lead more. 🎯\n\n#ConfidenceWins #EuronicsPillowTalk`},
+
+  {day:14,phase:1,topic:"The Project Flow: Design to Deal",format:"Process Map",emoji:"📋",
+   front:{stat:"90%",statDesc:"Deal is won when you secure the Site Intent — negotiation is a formality after"},
+   keys:[
+     {k:"The 3 stages",v:"1. Design — specifier zone, get on the BOQ. 2. Bidding — participate with your best proposal. 3. Awarded — project moves to contractor."},
+     {k:"Post-award: A to D",v:"A) First site visit → B) Sample approved products → C) Cross-sell equivalents → D) Get Site Intent for PO. This is where the deal is 90% won."},
+     {k:"The golden truth",v:"'Never walk into a meeting without knowing how you will walk out. Your goal determines your flow.'"}
+   ],
+   reflect:"Pick your top 3 active projects. Plot each on the A–D post-award flow. Where are they stuck — and what is the single next action to unblock each?",
+   hook:"🏁 Week 2 Wrap: Everyone shares ONE project stuck between B and D. What's blocking it? Group brainstorm — let's solve it together!",
+   wa:`Good morning! ☀️\n\nDay 14 — Week 2 Wrap: The Project Flow 📋\n\nFor every active project — ask:\n\n👉 Am I at Design or Contractor stage?\n👉 Have I done the Site Visit?\n👉 Have I cross-sold?\n👉 Do I have a Site Intent for PO?\n\nSite Intent = 90% won. Go get it. 🏁\n\n#ProjectFlow #EuronicsPillowTalk`},
+
+  // PHASE 3
+  {day:15,phase:2,topic:"14-Day Reflection",format:"Personal Review",emoji:"🪞",
+   front:{stat:"14",statDesc:"Days of daily reinforcement — now it's time to measure what changed"},
+   keys:[
+     {k:"Review your behaviour shifts",v:"How has your pre-call prep changed? Have you used LACE in a real conversation? Have you identified the BOQ decision-maker in 3+ accounts?"},
+     {k:"Measure your outcomes",v:"Have you reframed a price objection without discounting? Cross-sold at an active project? Engaged a new specifier at the Design stage?"},
+     {k:"The truth about growth",v:"Growth isn't knowledge acquired — it's behaviour changed. What did you DO differently? That's the only number that matters."}
+   ],
+   reflect:"Write 3 specific behaviour changes you've made since the training. Not intentions — actual changes in real interactions. Be specific and honest.",
+   hook:"🎉 Open share: 'My biggest win from the last 2 weeks of Pillow Talk is ___.' Everyone posts. Celebrate each other's growth!",
+   wa:`Good morning! 🌅\n\nDay 15 — The Mirror Week Begins 🪞\n\nLook back at Day 1. Now look at yourself.\n\nAsk honestly:\n✅ One thing I do differently in client meetings\n✅ One objection I handle better\n✅ One account I've moved forward\n\nShare your ONE biggest win from 2 weeks in the group.\n\nYou've grown. Now consolidate it. 💪\n\n#Reflection #EuronicsPillowTalk`},
+
+  {day:16,phase:2,topic:"Peer Learning Session",format:"Group Share",emoji:"🤝",
+   front:{stat:"20×",statDesc:"One person's real-world win becomes 20 teammates' new skill"},
+   keys:[
+     {k:"The power of peer learning",v:"The best case studies don't come from textbooks — they come from your team. Every real scenario shared converts individual learning into team intelligence."},
+     {k:"The share format",v:"'I had a specifier raise [OBJECTION]. I responded with [REFRAME]. The outcome was [RESULT].' — 3 sentences. Maximum learning."},
+     {k:"Why this matters",v:"Every story shared = a lesson for 20 teammates. Every lesson for 20 teammates = more specifications for Euronics. Your story has value."}
+   ],
+   reflect:"Whose story from today's group sharing gave you the most useful insight? How will you apply that specific approach in an active account this week?",
+   hook:"🏆 Structured share: 'Objection → My Response → Outcome' — Best story voted by the group wins a shoutout from the L&D team!",
+   wa:`Morning! ☀️\n\nDay 16 — Wisdom From the Field 🤝\n\nToday belongs to YOU, not me.\n\nShare in 3 sentences:\n'I had a specifier raise [OBJECTION]. I responded with [REFRAME]. The outcome was [RESULT].'\n\nEvery story = a lesson for 20 teammates.\nPost yours. Read theirs. Learn together. 🎯\n\n#PeerLearning #EuronicsPillowTalk`},
+
+  {day:17,phase:2,topic:"5 Objections — Speed Round",format:"Quick Revision Quiz",emoji:"⚡",
+   front:{stat:"30 sec",statDesc:"Time you should take to deliver any objection reframe — if it takes longer, it's not mastered"},
+   keys:[
+     {k:"01 Price → 5-Year TCO",v:"Reliability beats cheapness. Show real numbers. 'What's their 5-year service cost vs ours?'"},
+     {k:"02 Existing Vendor → Pilot",v:"Don't ask them to switch. Ask for one zone as secondary supplier. Low risk, high proof."},
+     {k:"03 Compliance → Certifications",v:"BIS/GreenPro/IGBC — show the certificates. Euronics is already compliant. They're not."},
+     {k:"04 Service → SLA Network",v:"'24–48hr response guaranteed. 100+ engineers pan-India. What's their SLA?' Let silence do the work."},
+     {k:"05 No Decision Maker → Stakeholder Map",v:"'Who else signs off on this? I'd love to set up a brief executive overview.' Map the org, not just the contact."}
+   ],
+   reflect:"Which of the 5 objections do you find hardest without hesitation? What specific language will you memorise this week to make it automatic?",
+   hook:"⚡ Speed quiz: 5 objections posted one by one in the group at 5-minute intervals. Team responds in real time. Most consistent responder wins!",
+   wa:`Good morning, Team! 🌟\n\nDay 17 — Objection Speed Round! ⚡\n\nI'll name it. You type your reframe in under 30 seconds. GO!\n\n'Price is too high.' → ?\n'We have a vendor.' → ?\n'Need BIS certified.' → ?\n'What if service fails?' → ?\n'Need to check management.' → ?\n\nFirst 3 complete sets get a shoutout! ⏱️\n\n#ObjectionMastery #EuronicsPillowTalk`},
+
+  {day:18,phase:2,topic:"Storytelling — Landmark Clients",format:"60-Second Story Practice",emoji:"📖",
+   front:{stat:"60 sec",statDesc:"Time you need to tell a landmark client story that kills any competitor comparison"},
+   keys:[
+     {k:"The Parliament story",v:"'Euronics supplied washroom automation for the New Parliament Building. BIS-certified, high-durability, pan-India service backup. Same supply chain — available for your project.'"},
+     {k:"Why stories win specs",v:"A client who hears Euronics delivered for the New Parliament Building will NEVER compare you to a Chinese brand again. Stories bypass objections."},
+     {k:"Your landmark menu",v:"New Parliament · Ram Mandir · G20 Yashobhoomi · Supreme Court · 18+ Airports · Central Vista. Know all. Use the most relevant one per client."}
+   ],
+   reflect:"Which landmark story is most relevant to the projects your specifiers handle? Write your personalised 60-second version as if you're delivering it live.",
+   hook:"🎤 Voice note challenge: Record your 60-second landmark story. Share in group. Team rates: Confidence / Clarity / Impact (1–5 each). Go!",
+   wa:`Morning! 🌅\n\nDay 18 — Tell the Story That Wins 📖\n\nPractice this 60-second story:\n\n'Euronics supplied the New Parliament Building — India's most prestigious project. BIS-certified, high-durability, pan-India service. That's the same quality, same team — available for your project.'\n\nPractice it. Time it. Own it. 🎤\n\n#Storytelling #EuronicsPillowTalk`},
+
+  {day:19,phase:2,topic:"The D2C Advantage",format:"Competitive Narrative",emoji:"🏭",
+   front:{stat:"No",statDesc:"Middlemen — the D2C model is your competitive edge that most salespeople underuse"},
+   keys:[
+     {k:"What D2C means for the specifier",v:"No channel delays — faster delivery. No middleman margin — competitive pricing. Direct accountability — one contact from spec to service."},
+     {k:"The factory advantage",v:"2.5L sq ft Gurgaon facility, in-house R&D, spare parts always in-stock. No import dependency. Factory-level quality control."},
+     {k:"The pitch line",v:"'While international brands run through distributors and local brands run on price, Euronics goes direct. That's how we guarantee what others only promise.'"}
+   ],
+   reflect:"Have you explained the D2C model to any specifier this month? Which active account would benefit most from hearing this — and how will you weave it in?",
+   hook:"✍️ Write YOUR 2-sentence D2C pitch tailored for your specifiers. Share in group. Best version gets featured in the next Euronics L&D communication!",
+   wa:`Good morning! ☀️\n\nDay 19 — The D2C Advantage Is Your Secret Weapon 🏭\n\nWhen they ask 'What makes Euronics different?' — say:\n\n'While others work through channels, Euronics goes direct — factory to your project. Faster delivery, better pricing, one team from spec to after-sales. No middlemen. No excuses.'\n\nPractice that 3 times. Make it yours. 💡\n\n#D2CAdvantage #EuronicsPillowTalk`},
+
+  {day:20,phase:2,topic:"The Meeting Mandate",format:"Pre-Meeting Ritual",emoji:"🎯",
+   front:{stat:"3",statDesc:"Levels of success you must define before entering every client meeting"},
+   keys:[
+     {k:"Your 3-level success target",v:"🥇 Best: Signed PO / BOQ inclusion confirmed. ✅ Acceptable: Proposal submitted / Sample approved. 📌 Minimum: Next step agreed with a date and name."},
+     {k:"Pre-meeting non-negotiables",v:"3–5 sharp discovery questions prepared. Pricing tiers memorised. Laptop charged. Arrive 15 mins early. Mirror check — dressed to sell to a CEO?"},
+     {k:"Post-meeting non-negotiables",v:"Summary email within 15 minutes. CRM logged before end of day. Every meeting without a defined outcome is a meeting half-prepared."}
+   ],
+   reflect:"Review your last 3 meetings. Did you define your 3-level target BEFORE each one? How would pre-defining your target have changed how you showed up?",
+   hook:"📣 Commitment: Before every meeting this week, post your 3-level target in the group. Update with actual outcome. Let's track it together!",
+   wa:`Morning, Champion! 🌟\n\nDay 20 — The Meeting Mandate 🎯\n\nBefore your next meeting, answer:\n\n🥇 Best outcome I'm going for?\n✅ Acceptable if not best?\n📌 Minimum I'll accept?\n\nAfter the meeting:\n📝 Summary email in 15 mins?\n💻 CRM updated today?\n\nEvery meeting without a defined outcome is half-prepared.\n\n#MeetingMandates #EuronicsPillowTalk`},
+
+  {day:21,phase:2,topic:"Day 21 — You Are a Specification Champion",format:"Graduation Pledge",emoji:"🏆",
+   front:{stat:"21",statDesc:"Days. 21 lessons. Hundreds of conversations transformed. You are not the same."},
+   keys:[
+     {k:"What you now own",v:"The Brag Sheet · LACE Method · 5 Objection Reframes · 6 Active Listening Techniques · Project Flow A–E · Client Strategy Matrix · Product Fitment Knowledge"},
+     {k:"The pledge",v:"'I commit to using what I've learned to win more specifications, build stronger relationships, and represent Euronics with pride. I am a Specification Champion.'"},
+     {k:"What happens next",v:"Your Kirkpatrick Level 2 consolidation assessment drops today. And the L&D team will check in at 30/60/90 days — because growth is a journey, not an event."}
+   ],
+   reflect:"Write your personal 'before and after' — one paragraph on who you were before this training, and who you are now. Keep it. This is your evidence of growth.",
+   hook:"🎉 Final celebration: Everyone shares their single BIGGEST learning from 21 days. L&D team compiles the top insights into a Team Wisdom Document — shared back with the group!",
+   wa:`🎉 CONGRATULATIONS! Day 21 — You Made It!\n\n21 days. 21 lessons. Hundreds of conversations changed.\n\nYou now carry:\n✅ The Brag Sheet\n✅ LACE Method\n✅ Objection Mastery\n✅ Project Flow clarity\n✅ The Specification Champion mindset\n\nType the pledge:\n\n'I, [Name], am a Specification Champion. 🏆'\n\nWell done from the Euronics L&D Team! 🌟\n\n#Day21 #SpecificationChampion #EuronicsPillowTalk`},
+];
+
+let currentPhase=0, currentDayIdx=0, isFlipped=false;
+
+function getCurrentDays(){return days.filter(d=>d.phase===currentPhase)}
+function getCurrentDay(){return getCurrentDays()[currentDayIdx]}
+
+function switchPhase(p){
+  currentPhase=p;currentDayIdx=0;isFlipped=false;
+  document.querySelectorAll('.ptab').forEach((t,i)=>{
+    t.classList.remove('active');
+    if(i===p)t.classList.add('active');
+  });
+  renderPhaseHero();renderDaysRow();renderCard();
+}
+
+function renderPhaseHero(){
+  const ph=phases[currentPhase];
+  const pds=getCurrentDays();
+  const pct=Math.round(((currentDayIdx+1)/pds.length)*100);
+  document.getElementById('phaseHero').innerHTML=`
+    <div class="phase-icon-wrap" style="background:${ph.bg}"><span style="font-size:24px">${ph.icon}</span></div>
+    <div class="phase-hero-text">
+      <h2 style="color:${ph.accent}">${ph.label}</h2>
+      <p style="color:${ph.accent}">${ph.desc}</p>
+    </div>`;
+  document.getElementById('progBar').style.width=pct+'%';
+}
+
+function renderDaysRow(){
+  const ph=phases[currentPhase];
+  const pds=getCurrentDays();
+  const row=document.getElementById('daysRow');
+  row.innerHTML=pds.map((d,i)=>`
+    <div class="day-pill ${ph.pillClass} ${i===currentDayIdx?'active':''}" onclick="goToDay(${i})">
+      ${d.day}
+    </div>`).join('');
+  setTimeout(()=>{
+    const pills=row.querySelectorAll('.day-pill');
+    if(pills[currentDayIdx])pills[currentDayIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  },50);
+}
+
+function renderCard(){
+  isFlipped=false;
+  const d=getCurrentDay();
+  const ph=phases[currentPhase];
+  const pds=getCurrentDays();
+  const area=document.getElementById('cardArea');
+
+  if(d.day===21){
+    area.innerHTML=`
+      <div class="completion">
+        <div style="font-size:52px">🏆</div>
+        <h2>Congratulations!</h2>
+        <p>You've completed 21 days of Pillow Talk. You are a Specification Champion.</p>
+        <div class="pledge-box">"I commit to using what I've learned to win more specifications, build stronger relationships, and represent Euronics with pride. I am a Specification Champion."</div>
+        <p style="font-size:13px;color:var(--teal)">Share the pledge in your WhatsApp group with your name. 🏆</p>
+      </div>
+      ${waPanel(d)}
+      ${panelsHTML(d)}
+      ${navHTML(pds)}
+    `;
+    return;
+  }
+
+  let backContent='';
+  if(d.lace){
+    backContent=d.lace.map(l=>`
+      <div class="lace-row" style="margin-bottom:8px">
+        <div class="lace-letter">${l.l}</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">${l.label}</div>
+          <div class="lace-text">${l.text}</div>
+        </div>
+      </div>`).join('');
+  } else if(d.keys){
+    backContent=d.keys.map(k=>`
+      <div class="key-word">${k.k}</div>
+      <div class="key-body">${k.v}</div>`).join('');
+  }
+
+  area.innerHTML=`
+    <div class="flashcard" id="mainCard" onclick="flipCard()">
+      <div class="flashcard-inner" id="cardInner">
+        <div class="card-front">
+          <div class="front-inner">
+            <div class="front-top" style="background:linear-gradient(135deg,#fff 70%,${ph.bg})">
+              <div class="day-label">Day ${d.day} · ${ph.label}</div>
+              <div class="card-title">${d.topic}</div>
+              <div class="card-format" style="color:${ph.accent};border-color:${ph.accent};background:${ph.bg}">${d.format}</div>
+              <div class="big-emoji">${d.emoji}</div>
+            </div>
+            <div class="front-bottom" style="background:${ph.accent}">
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#fff">${d.front.stat}</div>
+                <div style="font-size:12px;color:rgba(255,255,255,0.75);max-width:280px;line-height:1.35">${d.front.statDesc}</div>
+              </div>
+              <div class="flip-hint">
+                <span style="font-size:12px">Tap to reveal</span>
+                <div class="flip-arrow">↩</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-back">
+          <div class="back-inner" style="background:${ph.accent}">
+            <div class="back-top">
+              <div class="back-day">Day ${d.day} · Key Insights</div>
+              <button class="back-flip-btn" onclick="event.stopPropagation();flipCard()">← Back</button>
+            </div>
+            <div class="back-content">${backContent}</div>
+            ${d.front.stat!=='' ? `<div class="stat-bar"><div class="stat-num">${d.front.stat}</div><div class="stat-desc">${d.front.statDesc}</div></div>` : ''}
+            <div style="padding:8px 18px 12px">
+              <div style="height:2px;background:rgba(255,255,255,0.15);border-radius:1px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${waPanel(d)}
+    ${panelsHTML(d)}
+    ${navHTML(pds)}
+  `;
+}
+
+function waPanel(d){
+  const id='wa_'+d.day;
+  return `<div class="wa-panel">
+    <div class="wa-header">
+      <div class="wa-icon"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></div>
+      <div class="wa-title">WhatsApp Script — Ready to Send</div>
+    </div>
+    <div class="wa-bubble" id="${id}">${escHtml(d.wa)}</div>
+    <div class="wa-copy"><button class="copy-btn" onclick="copyWa('${id}')"><i class="ti ti-copy" aria-hidden="true"></i> Copy script</button></div>
+  </div>`;
+}
+
+function panelsHTML(d){
+  return `<div class="panels">
+    <div class="panel p-reflect">
+      <div class="panel-label"><i class="ti ti-bulb" aria-hidden="true"></i> Reflection</div>
+      <div class="panel-body">${d.reflect}</div>
+    </div>
+    <div class="panel p-hook">
+      <div class="panel-label"><i class="ti ti-speakerphone" aria-hidden="true"></i> Engagement hook</div>
+      <div class="panel-body">${d.hook}</div>
+    </div>
+  </div>`;
+}
+
+function navHTML(pds){
+  const isFirst=currentDayIdx===0;
+  const isLast=currentDayIdx===pds.length-1;
+  return `<div class="nav-row">
+    <button class="nav-btn" onclick="prevDay()" ${isFirst?'disabled':''} style="${isFirst?'opacity:.35':''}">
+      <i class="ti ti-arrow-left" aria-hidden="true"></i> Prev
+    </button>
+    <div class="nav-center">Day ${getCurrentDay().day} of 21</div>
+    <button class="nav-btn" onclick="nextDay()" ${isLast?'disabled':''} style="${isLast?'opacity:.35':''}">
+      Next <i class="ti ti-arrow-right" aria-hidden="true"></i>
+    </button>
+  </div>`;
+}
+
+function flipCard(){
+  isFlipped=!isFlipped;
+  const inner=document.getElementById('cardInner');
+  if(inner)inner.parentElement.classList.toggle('flipped',isFlipped);
+}
+
+function goToDay(i){currentDayIdx=i;isFlipped=false;renderPhaseHero();renderDaysRow();renderCard()}
+function prevDay(){if(currentDayIdx>0){currentDayIdx--;isFlipped=false;renderPhaseHero();renderDaysRow();renderCard()}}
+function nextDay(){const pds=getCurrentDays();if(currentDayIdx<pds.length-1){currentDayIdx++;isFlipped=false;renderPhaseHero();renderDaysRow();renderCard()}}
+
+function escHtml(t){
+  const d=document.createElement('div');d.appendChild(document.createTextNode(t));return d.innerHTML;
+}
+
+function copyWa(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const text=el.innerText||el.textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=el.parentElement.querySelector('.copy-btn');
+    if(btn){btn.innerHTML='<i class="ti ti-check"></i> Copied!';setTimeout(()=>{btn.innerHTML='<i class="ti ti-copy"></i> Copy script'},2000)}
+  }).catch(()=>{});
+}
+
+switchPhase(0);
+</script>
